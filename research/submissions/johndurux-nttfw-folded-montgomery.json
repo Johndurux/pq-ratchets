@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-ratchets",
+  "kind": "algorithm",
+  "title": "Affine shift egress + deferred guard ML-DSA forward NTT at 28,057 exec_gas",
+  "claim": "The mldsa-nttfw256-packed-evm artifact reaches 28,057 exec_gas (local calibrated harness; pinned evm-equivalence-v1 checker to confirm), down from the 29,374 live frontier and 48,810 baseline, via a shift-form affine pass-3 egress (out = C1*l0 + Y - (Y<<64) + B, exact mod 2^256, no lane bound needed in the tail) and a deferred single-check lane guard (2 jumpi total), keeping plain Montgomery reduction in the reference/frontier form. Runtime 17,614 bytes.",
+  "novelty": "Compared with the reference and live frontier: pass-3 egress drops from 211 to 177 gas/word with only sparse-constant multiplies and an exact linear tail identity; lane validation defers to one accumulator check after pass 1. An earlier 26,407-gas variant (folded Montgomery + packed-mul egress) was withdrawn after the hosted checker was OOM-killed twice; this revision keeps checker load at or below the credited frontier (704 sparse const muls, 256 mulmod, no dense-constant muls).",
+  "prior_art": [
+    {
+      "reference": "ZKNoxHQ/ETHDILITHIUM src/ZKNOX_NTT_dilithium_mont.sol @ f85ca80c (MIT)",
+      "relationship": "Arithmetic basis (nttFwMontPackedFused, _fwTableMont); bytecode and scheduling are new."
+    },
+    {
+      "reference": "pq-ratchets open PRs #357/#710/#314 merged Montgomery technique claims",
+      "relationship": "Technique studied at claim level; folded sequence derived independently, no artifact copied."
+    },
+    {
+      "reference": "pq-ratchets open PRs #351/#399/#463 affine egress, #657 bias-deferred egress, #586 exact zeta",
+      "relationship": "Egress technique family studied; affine packed-mul sequence derived independently."
+    },
+    {
+      "reference": "pq-ratchets frontier rung PR #250 (29,374 exec_gas)",
+      "relationship": "Used only to calibrate local gas harness; not copied."
+    }
+  ],
+  "research_direction": "EVM bytecode optimization of post-quantum ML-DSA NTT kernels",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reviewed live frontier table, open PR titles/claims for mldsa-nttfw256-packed-evm, and the pinned upstream reference; technique-level prior art attributed above, artifact built from reference arithmetic with an independent generator."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/johndurux-nttfw-folded-montgomery.json",
+    "reproduce": "pnp check research/submissions/johndurux-nttfw-folded-montgomery.json rebuilds the bytecode from artifact.source with solc 0.8.37+commit.f401782d (--evm-version prague --metadata-hash none --no-cbor-metadata --optimize --optimize-runs 1000000 --via-ir --bin-runtime) and, with python3 + z3 + anvil, runs the local evm-equivalence-v1 diagnostic; pnp export-source research/artifacts/johndurux-nttfw-folded-montgomery.json extracts the verified upstream-ready source; pnp preflight PR_NUMBER --wait runs the pinned isolated checker.",
+    "ratchet": "mldsa-nttfw256-packed-evm"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x005ae2f6e8d492ccb189bb56e8030a4642b36c35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Johndurux with AI agent assistance (Muse): generator, stack scheduling, local EVM gas harness calibrated to baseline/frontier, equivalence testing against reference on random and edge inputs."
+  },
+  "limitations": "Equivalence covers success flag and exact returndata; revert payloads and failure-path gas are not compared. Local harness gas is diagnostic; the pinned symbolic checker and hosted preflight are authoritative. Folded Montgomery relies on lane bounds the checker must prove."
+}
