@@ -2,9 +2,9 @@
   "schema_version": 3,
   "problem": "pq-ratchets",
   "kind": "algorithm",
-  "title": "Folded Montgomery + affine packed egress ML-DSA forward NTT at 26,407 exec_gas",
-  "claim": "The mldsa-nttfw256-packed-evm artifact reaches 26,407 exec_gas (local calibrated harness; pinned evm-equivalence-v1 checker to confirm), down from the 29,374 live frontier and 48,810 baseline, via folded/merged Montgomery at all 192 sites, affine packed-mul egress in pass 3, a deferred single-accumulator lane guard, and beam-scheduled butterfly stages in straight-line Yul.",
-  "novelty": "Compared with the reference and live frontier: Montgomery reduction folds zeta into the reduction constant (zp = zeta*QINV mod 2^32) so each butterfly drops from 72 to 69 gas; pass-3 egress uses an affine packed multiply with v2 elimination (211 to 164 gas/word); lane validation defers to one accumulator check after pass 1; butterfly stages are beam-scheduled at 267 gas/stage. Runtime 20,555 bytes.",
+  "title": "Affine shift egress + deferred guard ML-DSA forward NTT at 28,057 exec_gas",
+  "claim": "The mldsa-nttfw256-packed-evm artifact reaches 28,057 exec_gas (local calibrated harness; pinned evm-equivalence-v1 checker to confirm), down from the 29,374 live frontier and 48,810 baseline, via a shift-form affine pass-3 egress (out = C1*l0 + Y - (Y<<64) + B, exact mod 2^256, no lane bound needed in the tail) and a deferred single-check lane guard (2 jumpi total), keeping plain Montgomery reduction in the reference/frontier form. Runtime 17,614 bytes.",
+  "novelty": "Compared with the reference and live frontier: pass-3 egress drops from 211 to 177 gas/word with only sparse-constant multiplies and an exact linear tail identity; lane validation defers to one accumulator check after pass 1. An earlier 26,407-gas variant (folded Montgomery + packed-mul egress) was withdrawn after the hosted checker was OOM-killed twice; this revision keeps checker load at or below the credited frontier (704 sparse const muls, 256 mulmod, no dense-constant muls).",
   "prior_art": [
     {
       "reference": "ZKNoxHQ/ETHDILITHIUM src/ZKNOX_NTT_dilithium_mont.sol @ f85ca80c (MIT)",
