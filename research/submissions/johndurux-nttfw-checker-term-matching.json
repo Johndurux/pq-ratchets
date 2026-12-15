@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-ratchets",
+  "kind": "research-note",
+  "title": "evm-equivalence-v1 on mldsa-nttfw256-packed-evm practically requires term-matching output: ablation of checker OOM/timeout failure modes",
+  "claim": "Empirically, on mldsa-nttfw256-packed-evm the pinned evm-equivalence-v1 checker only judges candidates whose 64 symbolic output words are term-identical to the reference (pending 0); non-term-matched egress (affine/folded Montgomery/packed-mul/bias fusion/exact zeta) leaves the ok/ok pair pending, wide_arith closes the sparse fast path, and Int-lifting OOMs with no verdict. Independently, a deferred single-accumulator lane guard makes the slice phase ~115 s. Credited frontier passes in 40.6 s/526 MB at term-diff 64/64; three hosted preflight SIGKILLs (PR #769 x2, #771 x1) match the local ablation. No gas rung is claimed.",
+  "novelty": "The guide documents code-shape constraints (straight-line, concrete offsets, opcode limits) but not output-term shape. This note isolates, by controlled ablation, two checker failure mechanisms that decide submittability on this target, quantifies time/RSS per variant, and shows the remaining optimization space is term-preserving scheduling only. To our knowledge no credited record or guide text on this track states the term-matching requirement.",
+  "prior_art": [
+    {
+      "reference": "ZKNoxHQ/ETHDILITHIUM nttFwMontPackedFused (MIT), mldsa-nttfw256-packed-evm reference",
+      "relationship": "Arithmetic basis and term-shape control; no code copied into this note."
+    },
+    {
+      "reference": "pq-ratchets credited frontier PR #250 (29,374 exec_gas)",
+      "relationship": "Term-matched control (64/64, pending 0, 40.6 s/526 MB) and gas-harness calibration only."
+    },
+    {
+      "reference": "Open PR technique claims: merged Montgomery #357/#710/#314, affine egress #351/#399/#463, bias-deferred #657, exact zeta #586",
+      "relationship": "Technique families whose term-shape effect was measured; sequences derived independently."
+    },
+    {
+      "reference": "Merged research note keccak24-and-gate-floor (PR #8)",
+      "relationship": "Format precedent for a non-formal note on this track; different target and claim."
+    }
+  ],
+  "research_direction": "Checker-aware EVM bytecode optimization for post-quantum NTT kernels",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reviewed track guide, credited frontier artifact, open PR technique claims on this target, and merged research notes on the research branch (keccak24 floor note, upstream-discrepancy notes). No prior statement of a term-matching requirement was found; search limited to this track and target."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/johndurux-nttfw-checker-term-matching.md",
+    "reproduce": "Run pnp check on this record for format validation. To reproduce the finding: run the pinned evm-equivalence-v1 checker locally (verifier tools prove_equivalent, z3-solver pin + python-sat) on (a) the credited frontier artifact (expect pending 0, ~40 s), (b) an arithmetically exact variant with affine/folded egress or folded Montgomery (expect ok/ok pending, wide_arith, Int-lifting OOM), (c) a term-matched variant with one deferred accumulator guard (expect slice phase ~115 s); term-diff the 64 symbolic output words after z3.simplify in each case. Full protocol in note section 6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x005ae2f6e8d492ccb189bb56e8030a4642b36c35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Johndurux with AI agent assistance (Muse): candidate variants, local checker ablation, term-diff diagnostic, gas harness calibration, measurements, and this note."
+  },
+  "limitations": "Empirical single-target result, one local machine; hosted limits inferred from SIGKILL timing; not a proof about other targets or checker versions. No gas rung claimed: best term-matched candidate 30,250 is above the 29,374 frontier. This is our one research note for this track per anti-farming rules."
+}
